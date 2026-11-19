@@ -14,6 +14,8 @@ log = logging.getLogger(__name__)
 
 
 def url_for_field(field, value):
+    if request.endpoint is None:
+        return url_for('index', **{field: value})
     args = request.view_args.copy()
     args.update(request.args.copy())
     args[field] = value
