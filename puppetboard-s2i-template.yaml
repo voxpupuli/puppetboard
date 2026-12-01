@@ -120,6 +120,10 @@ objects:
                 value: ${CODE_PREFIX_TO_REMOVE}
               - name: ENABLE_CLASS
                 value: ${ENABLE_CLASS}
+              - name: ENABLE_PACKAGES
+                value: ${ENABLE_PACKAGES}
+              - name: PACKAGES_MAX_ROWS
+                value: ${PACKAGES_MAX_ROWS}
               - name: CACHE_DEFAULT_TIMEOUT
                 value: ${CACHE_DEFAULT_TIMEOUT}
               - name: CACHE_TYPE
@@ -278,6 +282,16 @@ parameters:
   name: ENABLE_CLASS
   type: boolean
   value: "false"
+- description: If set to `True` adds a Packages page to find which nodes have some packages installed below a version threshold.
+  displayName: ENABLE_PACKAGES
+  name: ENABLE_PACKAGES
+  type: boolean
+  value: "false"
+- description: If `ENABLE_PACKAGES` is `True`, the maximum number of package rows shown on the Packages page.
+  displayName: PACKAGES_MAX_ROWS
+  name: PACKAGES_MAX_ROWS
+  type: integer
+  value: "10000"
 - description: If `ENABLE_QUERY` is `True`, allow to fine tune the endpoints of PuppetDB APIs that
   displayName: ENABLED_QUERY_ENDPOINTS
   name: ENABLED_QUERY_ENDPOINTS
