@@ -9,7 +9,7 @@ on:
 jobs:
   test:
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
 
     strategy:
       max-parallel: 6
@@ -43,7 +43,7 @@ jobs:
 
   build_docker_image:
     name: 'Test building a container'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -56,7 +56,7 @@ jobs:
           push: false
 
   security-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
       - name: Set up Python 3.13
@@ -74,7 +74,10 @@ jobs:
       - test
       - build_docker_image
       - security-tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     name: Test suite
     steps:
-      - run: echo Test suite completed
+      - name: Decide whether the needed jobs succeeded or failed
+        uses: re-actors/alls-green@release/v1
+        with:
+          jobs: ${{ toJSON(needs) }}

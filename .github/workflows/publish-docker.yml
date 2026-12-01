@@ -8,7 +8,7 @@ on:
 jobs:
   build-and-push-container:
     if: github.repository_owner == 'voxpupuli'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       packages: write
