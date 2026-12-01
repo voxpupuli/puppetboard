@@ -12,7 +12,7 @@ Jinja2==3.1.6
 MarkupSafe==3.0.4
 packaging==26.4
 pyparsing==3.3.3
-pypuppetdb==3.2.0
+pypuppetdb==4.0.0
 PyYAML==6.0.4
 requests==2.34.2
 typing_extensions==4.16.0

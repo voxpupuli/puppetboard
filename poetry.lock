@@ -400,7 +400,7 @@ description = "Cross-platform colored terminal text."
 optional = false
 python-versions = "!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*,!=3.6.*,>=2.7"
 groups = ["test"]
-markers = "platform_system == \"Windows\" or sys_platform == \"win32\""
+markers = "sys_platform == \"win32\" or platform_system == \"Windows\""
 files = [
     {file = "colorama-0.4.6-py2.py3-none-any.whl", hash = "sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"},
     {file = "colorama-0.4.6.tar.gz", hash = "sha256:08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44"},
@@ -1384,18 +1384,18 @@ diagrams = ["jinja2", "railroad-diagrams"]
 
 [[package]]
 name = "pypuppetdb"
-version = "3.2.0"
+version = "4.0.0"
 description = "Library for working with the PuppetDB REST API."
 optional = false
-python-versions = ">=3.7.0"
+python-versions = "<4.0,>=3.12"
 groups = ["main"]
 files = [
-    {file = "pypuppetdb-3.2.0-py2.py3-none-any.whl", hash = "sha256:d9aa0a284d4140532916d83ab9d1f294497ffa3b12e98a15ea43ca3641f15e4e"},
-    {file = "pypuppetdb-3.2.0.tar.gz", hash = "sha256:2a4b8722b1233ca5a8f055931a7eded3b6edc5edcd1903d0dccc118d67989980"},
+    {file = "pypuppetdb-4.0.0-py3-none-any.whl", hash = "sha256:d0ba4efbd705a551fed2b678c28de3d0be24a2e2279b08d17c564128a752d064"},
+    {file = "pypuppetdb-4.0.0.tar.gz", hash = "sha256:1322b3748b63fa2c3fd729ba6efaacb317f2fc1cf7215e1d09850f95fae48c61"},
 ]
 
 [package.dependencies]
-requests = ">=2.28.1,<3"
+requests = ">=2.28.1,<3.0.0"
 
 [[package]]
 name = "pytest"
@@ -1852,4 +1852,4 @@ type = ["pytest-mypy (>=1.0.1) ; platform_python_implementation != \"PyPy\""]
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.12"
-content-hash = "0689a5bbde08c9dc041b9dd09bdcfe54e9b2f2b52db87218bc744cd1e1431772"
+content-hash = "6b06fe35fa25da33a646671c277f2cc0c8bbf1967895cb66ec89ef8c190ea39c"
