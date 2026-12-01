@@ -89,15 +89,17 @@ def utility_processor():
         os_name = ""
         os_family = os_facts['family']
 
-        try:
-            if os_family == "windows":
-                os_name = os_facts["windows"]["product_name"]
-            elif os_family == "Darwin":
-                os_name = os_facts["macosx"]["product"]
-            else:
-                os_name = os_facts["distro"]["description"]
-        except KeyError:
-            pass
+        if os_family == "windows":
+            os_name = os_facts["windows"]["product_name"]
+        elif os_family == "Darwin":
+            os_name = os_facts["macosx"]["product"]
+        elif "distro" in os_facts and "description" in os_facts["distro"]:
+            os_name = os_facts["distro"]["description"]
+        elif "name" in os_facts and "release" in os_facts and "full" in os_facts["release"]:
+            os_name = "{} {}".format(os_facts["name"],
+                                os_facts["release"]["full"])
+        else:
+            os_name = "???"
 
         return os_name
 
