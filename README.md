@@ -23,6 +23,7 @@ See [more screenshots here](#more-screenshots).
 * [Getting Help](#getting-help)
 * [Contributing](#contributing)
 * [Legal](#legal)
+* [Make a new release](#make-a-new-release)
 
 ## Requirements<a id="requirements"></a>
 
@@ -476,3 +477,14 @@ please see: [RELEASE.md](RELEASE.md)
 The app code is licensed under the [Apache License, Version 2.0](./LICENSE).
 
 The favicon has been created based on the icon created by [ShellyCoen](https://github.com/ShellyCoen/) under the [Creative Commons Attribution-ShareAlike 4.0 International License](http://creativecommons.org/licenses/by-sa/4.0/), downloaded from the [voxpupuli/logos](https://github.com/voxpupuli/logos), resized and centered.
+
+# Make a new release
+
+* set a GitHub token as environment variable: `export CHANGELOG_GITHUB_TOKEN=github_pat_...`
+* Install changelog generator dependencies: `bundle config set --local with release; bundle install; bundle update`
+* Set a new version in `pyproject.toml`
+* run `bundle exec rake changelog`
+* Read the diff in CHANGELOG.md, maybe adjust the version and run the generator again, open a PR
+* Get a review, merge it
+* Create a matching tag for the new version, with a leading `v`, push the tag
+* CI will publish to pypi and to Dockerhub
