@@ -10,8 +10,8 @@ from pypuppetdb.QueryBuilder import (AndOperator,
                                      EqualsOperator, OrOperator,
                                      LessEqualOperator, RegexOperator, GreaterEqualOperator)
 
-from puppetboard.core import get_app, get_puppetdb, environments, REPORTS_COLUMNS, to_html, \
-    get_raw_error, get_friendly_error
+from puppetboard.core import get_app, get_puppetdb, environments, \
+    REPORTS_COLUMNS, get_error_html
 from puppetboard.utils import (check_env, get_or_abort)
 
 app = get_app()
@@ -40,6 +40,8 @@ def reports_ajax(env, node_name):
     order_filter = REPORTS_COLUMNS[order_column].get(
         'filter', REPORTS_COLUMNS[order_column]['attr'])
     order_dir = request.args.get('order[0][dir]', 'desc')
+    if order_dir not in ('asc', 'desc'):
+        abort(400)
     order_args = '[{"field": "%s", "order": "%s"}]' % (order_filter, order_dir)
     status_args = request.args.get('columns[1][search][value]', '').split('|')
     date_args = request.args.get('columns[0][search][value]', '')
@@ -179,14 +181,6 @@ def get_short_location(location: str) -> str:
     return location
 
 
-def get_message(node_name, log, show_error_as):
-    if show_error_as == 'friendly':
-        error = to_html(get_friendly_error(log['source'], log['message'], node_name))
-    else:
-        error = get_raw_error(log['source'], log['message'])
-    return error
-
-
 @app.route('/report/<node_name>/<report_id>',
            defaults={'env': app.config['DEFAULT_ENVIRONMENT'],
                      'show_error_as': app.config['SHOW_ERROR_AS']})
@@ -239,7 +233,9 @@ def report(env, node_name, report_id, show_error_as):
     if show_error_as not in ['friendly', 'raw']:
         abort(404)
 
-    report.version = commonmark.commonmark(report.version)
+    # drop raw HTML and unsafe links, the version comes from the agent
+    report.version = commonmark.HtmlRenderer({'safe': True}).render(
+        commonmark.Parser().parse(report.version))
 
     events = [{
         'resource': f"{event.item['type']}[{event.item['title']}]",
@@ -254,7 +250,7 @@ def report(env, node_name, report_id, show_error_as):
         'level': log["level"],
         'source': log['source'],
         'tags': ', '.join(log['tags']),
-        'message': get_message(node_name, log, show_error_as),
+        'message': get_error_html(node_name, log['source'], log['message'], show_error_as),
         'location': get_location(log),
         # this could be also done with a different rendered in DataTables,
         # - feel free to refactor it into that if you know how
