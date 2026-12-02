@@ -15,5 +15,5 @@ beautifulsoup4==4.15.0
 bandit==1.9.4
 mypy==2.4.1
 types-requests==2.33.0.20261030
-types-setuptools==84.2.0.20261104
+types-setuptools==84.2.0.20261122
 types-toml==0.10.8.20260518
