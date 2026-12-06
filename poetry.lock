@@ -1521,6 +1521,18 @@ files = [
 six = ">=1.5"
 
 [[package]]
+name = "python-memcached"
+version = "1.62"
+description = "Pure python memcached client"
+optional = false
+python-versions = "*"
+groups = ["docker"]
+files = [
+    {file = "python-memcached-1.62.tar.gz", hash = "sha256:0285470599b7f593fbf3bec084daa1f483221e68c1db2cf1d846a9f7c2655103"},
+    {file = "python_memcached-1.62-py2.py3-none-any.whl", hash = "sha256:1bdd8d2393ff53e80cd5e9442d750e658e0b35c3eebb3211af137303e3b729d1"},
+]
+
+[[package]]
 name = "pyyaml"
 version = "6.0.3"
 description = "YAML parser and emitter for Python"
@@ -1852,4 +1864,4 @@ type = ["pytest-mypy (>=1.0.1) ; platform_python_implementation != \"PyPy\""]
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.12"
-content-hash = "6b06fe35fa25da33a646671c277f2cc0c8bbf1967895cb66ec89ef8c190ea39c"
+content-hash = "9920ad69755dbb8dec45a547c9ee5b48b423a8d67bf19a7e313d3a3cc3e89acf"
