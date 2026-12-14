@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from bs4 import BeautifulSoup
 
 from puppetboard import app
@@ -11,6 +12,22 @@ def test_catalogs_disabled(client, mocker,
     app.app.config['ENABLE_CATALOG'] = False
     rv = client.get('/catalogs')
     assert rv.status_code == 403
+
+
+@pytest.mark.parametrize('url', [
+    '/catalogs/json',
+    '/staging/catalogs/json',
+    '/catalogs/compare/node-failed/json',
+    '/staging/catalogs/compare/node-failed/json',
+])
+def test_catalogs_json_disabled(client, mocker,
+                                mock_puppetdb_environments,
+                                mock_puppetdb_default_nodes,
+                                url):
+    app.app.config['ENABLE_CATALOG'] = False
+    rv = client.get(url)
+    assert rv.status_code == 403
+    mock_puppetdb_default_nodes.assert_not_called()
 
 
 def test_catalogs_view(client, mocker,

@@ -1,6 +1,7 @@
 import json
 from types import SimpleNamespace
 
+import pytest
 from bs4 import BeautifulSoup
 from pypuppetdb.types import Node
 
@@ -18,6 +19,22 @@ def test_classes_disabled(client, mocker,
     app.app.config['ENABLE_CLASS'] = False
     rv = client.get('/classes')
     assert rv.status_code == 403
+
+
+@pytest.mark.parametrize('url', [
+    '/classes/json',
+    '/staging/classes/json',
+    '/class_resource/foo/json',
+    '/staging/class_resource/foo/json',
+])
+def test_classes_json_disabled(client, mocker,
+                               mock_puppetdb_environments,
+                               mock_puppetdb_default_nodes,
+                               url):
+    app.app.config['ENABLE_CLASS'] = False
+    rv = client.get(url)
+    assert rv.status_code == 403
+    mock_puppetdb_default_nodes.assert_not_called()
 
 
 def test_classes_view(client, mocker,
@@ -61,6 +78,7 @@ def mock_class_events(mocker, node_name, class_name):
 
 def test_classes_json_escapes_class_name(client, mocker,
                                         mock_puppetdb_environments):
+    app.app.config['ENABLE_CLASS'] = True
     xss = '<b>My::Class</b>'
     mock_class_events(mocker, 'node-failed', xss)
 
@@ -75,6 +93,7 @@ def test_classes_json_escapes_class_name(client, mocker,
 
 def test_class_resource_json_escapes_node_name(client, mocker,
                                                mock_puppetdb_environments):
+    app.app.config['ENABLE_CLASS'] = True
     xss = '<b>node</b>'
     mock_class_events(mocker, xss, 'My::Class')
 
