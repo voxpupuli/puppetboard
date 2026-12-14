@@ -9,8 +9,8 @@ def test_catalogs_disabled(client, mocker,
                            mock_puppetdb_environments,
                            mock_puppetdb_default_nodes):
     app.app.config['ENABLE_CATALOG'] = False
-    rv = client.get('/catalogs')
-    assert rv.status_code == 403
+    assert client.get('/catalogs').status_code == 403
+    assert client.get('/catalogs/json').status_code == 403
 
 
 def test_catalogs_view(client, mocker,

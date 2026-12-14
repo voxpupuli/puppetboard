@@ -16,8 +16,8 @@ def test_classes_disabled(client, mocker,
                           mock_puppetdb_environments,
                           mock_puppetdb_default_nodes):
     app.app.config['ENABLE_CLASS'] = False
-    rv = client.get('/classes')
-    assert rv.status_code == 403
+    assert client.get('/classes').status_code == 403
+    assert client.get('/classes/json').status_code == 403
 
 
 def test_classes_view(client, mocker,
