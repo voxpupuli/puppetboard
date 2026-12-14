@@ -215,7 +215,6 @@ def class_resource_ajax(env, class_name):
     query_from = FromOperator('resources')
     query_extract = ExtractOperator()
     query_extract.add_field('certname')
-    resources_in_query = InOperator('certname')
     query_and = AndOperator()
     query_and.add(EqualsOperator('type', 'Class'))
     query_and.add(EqualsOperator('title', class_name))
