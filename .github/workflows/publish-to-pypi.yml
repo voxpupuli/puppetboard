@@ -7,8 +7,9 @@ on:
 
 jobs:
   build-n-publish:
+    if: github.repository_owner == 'voxpupuli'
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
 
     steps:
       - uses: actions/checkout@v7

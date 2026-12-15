@@ -23,6 +23,7 @@ See [more screenshots here](#more-screenshots).
 * [Getting Help](#getting-help)
 * [Contributing](#contributing)
 * [Legal](#legal)
+* [Make a new release](#make-a-new-release)
 
 ## Requirements<a id="requirements"></a>
 
@@ -164,7 +165,7 @@ The following is a list of OpenShift parameters that you can pass to the ``oc`` 
     by using different names in ``oc new-app``.  Defaults to 'puppetboard'.
 - `PUPPETDB_HOST`: This is the name of the PuppetDB host that Puppetboard will query for its reports.  Defaults to 'puppetdb'.
 - `PUPPETDB_PORT`: This is tcp port on the `PUPPETDB_HOST` for queries.  Defaults to '8080'.
-- `PUPPETBOARD_SECRET_KEY`: Identical to `SECRET_KEY` (below).  Defaults to 'Secr3t_K3y'.
+- `PUPPETBOARD_SECRET_KEY`: Identical to `SECRET_KEY` (below).  Defaults to a random 40 character string.
 - `PUPPETBOARD_PORT`: The TCP port on which the Puppetboard docker image presents the web interface.  This is not the
     user-facing web interface.  Rather, it's the port that the OpenShift route forwards **to**.  
 - `SERVICE_PORT`: The TCP port on which the Puppetboard service offers its user-facing web interface on OpenShift.  Defaults to '80'.
@@ -476,3 +477,14 @@ please see: [RELEASE.md](RELEASE.md)
 The app code is licensed under the [Apache License, Version 2.0](./LICENSE).
 
 The favicon has been created based on the icon created by [ShellyCoen](https://github.com/ShellyCoen/) under the [Creative Commons Attribution-ShareAlike 4.0 International License](http://creativecommons.org/licenses/by-sa/4.0/), downloaded from the [voxpupuli/logos](https://github.com/voxpupuli/logos), resized and centered.
+
+# Make a new release
+
+* set a GitHub token as environment variable: `export CHANGELOG_GITHUB_TOKEN=github_pat_...`
+* Install changelog generator dependencies: `bundle config set --local with release; bundle install; bundle update`
+* Set a new version in `pyproject.toml`
+* run `bundle exec rake changelog`
+* Read the diff in CHANGELOG.md, maybe adjust the version and run the generator again, open a PR
+* Get a review, merge it
+* Create a matching tag for the new version, with a leading `v`, push the tag
+* CI will publish to pypi and to Dockerhub
