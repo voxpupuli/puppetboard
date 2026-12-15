@@ -54,6 +54,10 @@ def catalogs(env, compare):
 def catalogs_ajax(env, compare):
     """Server data to catalogs as JSON to Jquery datatables
     """
+    if not app.config['ENABLE_CATALOG']:
+        log.warning('Access to catalog interface disabled by administrator')
+        abort(403)
+
     draw = int(request.args.get('draw', 0))
     start = int(request.args.get('start', 0))
     length = int(request.args.get('length', app.config['NORMAL_TABLE_COUNT']))
