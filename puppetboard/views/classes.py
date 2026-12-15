@@ -53,6 +53,10 @@ def classes(env):
 def classes_ajax(env):
     """Backend endpoint for classes table"""
 
+    if not app.config['ENABLE_CLASS']:
+        log.warning('Access to class interface disabled by administrator')
+        abort(403)
+
     env_cache_key = env
     draw = int(request.args.get('draw', 0))
     envs = environments()
@@ -195,6 +199,10 @@ def class_resource(env, class_name):
 @app.route('/<env>/class_resource/<class_name>/json')
 def class_resource_ajax(env, class_name):
     """Backend endpoint for class table"""
+
+    if not app.config['ENABLE_CLASS']:
+        log.warning('Access to class interface disabled by administrator')
+        abort(403)
 
     env_cache_key = env
     draw = int(request.args.get('draw', 0))
