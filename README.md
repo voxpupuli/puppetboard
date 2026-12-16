@@ -479,7 +479,7 @@ please see: [RELEASE.md](RELEASE.md)
 
 ![Class view](https://raw.githubusercontent.com/voxpupuli/puppetboard/master/screenshots/class.png)
 
-# Legal<a id="legal"></a>
+## Legal<a id="legal"></a>
 
 The app code is licensed under the [Apache License, Version 2.0](./LICENSE).
 
