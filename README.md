@@ -22,7 +22,6 @@ See [more screenshots here](#more-screenshots).
 * [Getting Help](#getting-help)
 * [Contributing](#contributing)
 * [Legal](#legal)
-* [Make a new release](#make-a-new-release)
 
 ## Requirements<a id="requirements"></a>
 
@@ -417,9 +416,19 @@ The preferred format of a commit message:
 If you'd like a more elaborate guide on how to write and format your commit messages have a look at [this post
 by Tim Pope](https://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html).
 
-### Build a release
+### Make a new release
 
-please see: [RELEASE.md](RELEASE.md)
+* Set a GitHub token as environment variable: `export CHANGELOG_GITHUB_TOKEN=github_pat_...`
+* Install changelog generator dependencies: `bundle config set --local with release; bundle install; bundle update`
+* On a fork, do `git switch -c release-x.y.z`
+* Set a new version in `pyproject.toml`.
+  With poetry locally, you can also do `poetry version <patch, minor, major, prepatch, preminor, premajor, prerelease>` to automatically update.
+* Run `bundle exec rake changelog`
+* Read the diff in `CHANGELOG.md`, maybe adjust the version and run the generator again, open a PR
+* Get a review, merge it
+* Add the upstream remote once: `git remote add upstream https://github.com/voxpupuli/puppetboard.git`
+* Create a matching tag for the new version, with a leading `v`, push the tag: `git switch master; git pull upstream; git tag --annotate vX.Y.Z; git push upstream vX.Y.Z`
+* GitHub Actions CI will publish to pypi and to Dockerhub
 
 ## More Screenshots<a id="more-screenshots"></a>
 
@@ -484,14 +493,3 @@ please see: [RELEASE.md](RELEASE.md)
 The app code is licensed under the [Apache License, Version 2.0](./LICENSE).
 
 The favicon has been created based on the icon created by [ShellyCoen](https://github.com/ShellyCoen/) under the [Creative Commons Attribution-ShareAlike 4.0 International License](http://creativecommons.org/licenses/by-sa/4.0/), downloaded from the [voxpupuli/logos](https://github.com/voxpupuli/logos), resized and centered.
-
-# Make a new release
-
-* set a GitHub token as environment variable: `export CHANGELOG_GITHUB_TOKEN=github_pat_...`
-* Install changelog generator dependencies: `bundle config set --local with release; bundle install; bundle update`
-* Set a new version in `pyproject.toml`
-* run `bundle exec rake changelog`
-* Read the diff in CHANGELOG.md, maybe adjust the version and run the generator again, open a PR
-* Get a review, merge it
-* Create a matching tag for the new version, with a leading `v`, push the tag
-* CI will publish to pypi and to Dockerhub
