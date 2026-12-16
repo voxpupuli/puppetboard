@@ -6,7 +6,6 @@
 [![codecov](https://codecov.io/gh/voxpupuli/puppetboard/branch/master/graph/badge.svg?token=uez5RoiU6I)](https://codecov.io/gh/voxpupuli/puppetboard)
 [![By Voxpupuli](https://img.shields.io/badge/by-Vox%20Pupuli%20%F0%9F%A6%8A-ef902f.svg)](http://voxpupuli.org)
 
-
 Puppetboard is a web interface to [PuppetDB](https://puppet.com/docs/puppetdb/latest/index.html) aiming to replace
 the reporting functionality of [Puppet Enterprise console (previously: Puppet Dashboard)](https://puppet.com/docs/pe/latest/console_accessing.html)
 for the open source Puppet.
@@ -46,6 +45,7 @@ To see how to get it working with RedHat/Centos 7 check out these [docs](https:/
 ### Using Docker
 
 We provide an official Docker image in:
+
 * [GitHub Container Registry](https://github.com/orgs/voxpupuli/packages/container/package/puppetboard),
 * [Dockerhub](https://hub.docker.com/r/voxpupuli/puppetboard).
 
@@ -59,6 +59,7 @@ docker run -it \
   --net=host \
   ghcr.io/voxpupuli/puppetboard
 ```
+
 Note: you must provide a secret key! Generate one for example by running `ruby -e "require 'securerandom'; puts SecureRandom.hex(32)"`.
 
 Optionally you can set `PUPPETBOARD_URL_PREFIX` env variable to a value like `/puppetboard` to run the app under a URL prefix.
@@ -125,6 +126,7 @@ Within an air gapped environment you want to load all content from your local pu
 Add: `'OFFLINE_MODE=true',` to the `env` parameter list of the `docker::run` Puppet type.
 
 We also provide the Dockerfile, so you can build the image yourself:
+
 ```bash
 docker build -t puppetboard .
 ```
@@ -137,7 +139,7 @@ You can run the app on your OpenShift environment with these commands:
 
 ```bash
 # Import the template into OpenShift
-oc create -f puppetboard-s2i-template.yaml 
+oc create -f puppetboard-s2i-template.yaml
 
 # Create the Puppetboard application and supporting Pods.
 oc new-app -p PUPPETDB_HOST=puppetdb.fqdn.com \
@@ -160,14 +162,14 @@ This will build Puppetboard version v5.4.0 that queries the PuppetDB server on T
 
 The following is a list of OpenShift parameters that you can pass to the ``oc`` command to customize the application:
 
-- `PUPPETBOARD_SERVICE_NAME`: This is the name that will be used for application.  Deployment Configs, Build Configs 
+- `PUPPETBOARD_SERVICE_NAME`: This is the name that will be used for application.  Deployment Configs, Build Configs
     Services, Routes and Pods will use this value for their names as well.  You can instantiate multiple applications
     by using different names in ``oc new-app``.  Defaults to 'puppetboard'.
 - `PUPPETDB_HOST`: This is the name of the PuppetDB host that Puppetboard will query for its reports.  Defaults to 'puppetdb'.
 - `PUPPETDB_PORT`: This is tcp port on the `PUPPETDB_HOST` for queries.  Defaults to '8080'.
 - `PUPPETBOARD_SECRET_KEY`: Identical to `SECRET_KEY` (below).  Defaults to a random 40 character string.
 - `PUPPETBOARD_PORT`: The TCP port on which the Puppetboard docker image presents the web interface.  This is not the
-    user-facing web interface.  Rather, it's the port that the OpenShift route forwards **to**.  
+    user-facing web interface.  Rather, it's the port that the OpenShift route forwards **to**.
 - `SERVICE_PORT`: The TCP port on which the Puppetboard service offers its user-facing web interface on OpenShift.  Defaults to '80'.
 - `PUPPETBOARD_SOURCE_REPOSITORY_URL`: The URL to the Puppetboard repository.  Defaults to 'https://github.com/voxpupuli/puppetboard.git'.
 - `PUPPETBOARD_SOURCE_REPOSITORY_REF`: The branch/tag/ref for Puppetboard.  Defaults to 'master'.
@@ -229,15 +231,15 @@ and you won't need a custom settings file.
 
 Assuming your webserver and PuppetDB machine are not identical you will at least have to change the following settings:
 
--   `PUPPETDB_HOST`
--   `PUPPETDB_PORT`
+- `PUPPETDB_HOST`
+- `PUPPETDB_PORT`
 
 By default PuppetDB requires SSL to be used when a non-local client wants to connect. Therefore you'll also have to
 supply the following settings:
 
--   `PUPPETDB_SSL_VERIFY = True`
--   `PUPPETDB_KEY = /path/to/private/keyfile.pem`
--   `PUPPETDB_CERT = /path/to/public/keyfile.crt`
+- `PUPPETDB_SSL_VERIFY = True`
+- `PUPPETDB_KEY = /path/to/private/keyfile.pem`
+- `PUPPETDB_CERT = /path/to/public/keyfile.crt`
 
 When using the Puppetboard Docker image, you may also pass Puppetboard it's certificate contents via these environment
 variables, either as a multiline string or pre-base64 encoded. This can be useful where the certificate is stored in a
@@ -339,21 +341,26 @@ Puppetboard relies on the [pypuppetdb](https://pypi.org/project/pypuppetdb/) lib
 and is built with the help of the [Flask](https://flask.palletsprojects.com) microframework.
 
 The recommended way to hack on Puppetboard is to:
+
 1. fork/clone the Github repository;
 2. create a work virtualenv;
-```bash
-$ python -m venv venv
-$ . venv/bin/activate # run `deactivate` to exit the virtualenv
-```
+
+    ```bash
+    $ python -m venv venv
+    $ . venv/bin/activate # run `deactivate` to exit the virtualenv
+    ```
+
 3. install requirements.
-```bash
-$ pip install --upgrade wheel setuptools
-$ pip install -e .
-$ pip install --upgrade -r requirements-test.txt
-$ mypy --install-types --non-interactive puppetboard/ test/
-```
+
+    ```bash
+    $ pip install --upgrade wheel setuptools
+    $ pip install -e .
+    $ pip install --upgrade -r requirements-test.txt
+    $ mypy --install-types --non-interactive puppetboard/ test/
+    ```
 
 You can then run the tests with:
+
 ```bash
 pytest --cov=. --cov-report=xml --strict-markers --mypy puppetboard test
 pylint --errors-only puppetboard test
