@@ -2,6 +2,60 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v8.2.0](https://github.com/voxpupuli/puppetboard/tree/v8.2.0) (2026-12-16)
+
+[Full Changelog](https://github.com/voxpupuli/puppetboard/compare/v8.1.0...v8.2.0)
+
+**Implemented enhancements:**
+
+- Use and test Python 3.15 [\#1548](https://github.com/voxpupuli/puppetboard/pull/1548) ([bwitt](https://github.com/bwitt))
+- pypuppetdb: Update 3.2.0-\>4.0.0 [\#1542](https://github.com/voxpupuli/puppetboard/pull/1542) ([bastelfreak](https://github.com/bastelfreak))
+- Improve displaying of diff [\#1518](https://github.com/voxpupuli/puppetboard/pull/1518) ([smortex](https://github.com/smortex))
+
+**Fixed bugs:**
+
+- Cannot see each node's environment on the overview page for all envs [\#1519](https://github.com/voxpupuli/puppetboard/issues/1519)
+- Error when showing "all environments" [\#1440](https://github.com/voxpupuli/puppetboard/issues/1440)
+- Offline mode tries to load external resources [\#988](https://github.com/voxpupuli/puppetboard/issues/988)
+- Return 404 for unknown URLs [\#1550](https://github.com/voxpupuli/puppetboard/pull/1550) ([bwitt](https://github.com/bwitt))
+- Add memcached client to Docker image and drop build deps [\#1547](https://github.com/voxpupuli/puppetboard/pull/1547) ([bwitt](https://github.com/bwitt))
+- Fix `Dockerfile` build check warnings [\#1534](https://github.com/voxpupuli/puppetboard/pull/1534) ([bwitt](https://github.com/bwitt))
+- Remove the Google Font import from offline bundled CSS [\#1531](https://github.com/voxpupuli/puppetboard/pull/1531) ([bwitt](https://github.com/bwitt))
+- Generate a default random secret key for openshift [\#1528](https://github.com/voxpupuli/puppetboard/pull/1528) ([bwitt](https://github.com/bwitt))
+- Reject bad report and catalog sort directions [\#1527](https://github.com/voxpupuli/puppetboard/pull/1527) ([bwitt](https://github.com/bwitt))
+- Escape long metric names [\#1526](https://github.com/voxpupuli/puppetboard/pull/1526) ([bwitt](https://github.com/bwitt))
+- Escape agent data in tables, facts and reports [\#1525](https://github.com/voxpupuli/puppetboard/pull/1525) ([bwitt](https://github.com/bwitt))
+- Escape HTML in config version on the report page [\#1522](https://github.com/voxpupuli/puppetboard/pull/1522) ([bwitt](https://github.com/bwitt))
+- Use PQL for overview all-environment totals [\#1521](https://github.com/voxpupuli/puppetboard/pull/1521) ([bwitt](https://github.com/bwitt))
+- Show `environment` column for all environments overview [\#1520](https://github.com/voxpupuli/puppetboard/pull/1520) ([bwitt](https://github.com/bwitt))
+- restore per-level row colours in report logs in dark mode [\#1499](https://github.com/voxpupuli/puppetboard/pull/1499) ([ignlazaro](https://github.com/ignlazaro))
+- fix: Prevent XSS attacks in the Reports and Failures views [\#865](https://github.com/voxpupuli/puppetboard/pull/865) ([gdubicki](https://github.com/gdubicki))
+
+**Closed issues:**
+
+- Catalogs, Classes: Deny JSON endpoint access when disabled by config \(GHSA-x4r3-vx88-2qxw\) [\#1558](https://github.com/voxpupuli/puppetboard/issues/1558)
+- Overview / Metrics / Radiator not working [\#566](https://github.com/voxpupuli/puppetboard/issues/566)
+
+**Merged pull requests:**
+
+- build\(deps\): bump the python group with 2 updates [\#1556](https://github.com/voxpupuli/puppetboard/pull/1556) ([dependabot[bot]](https://github.com/apps/dependabot))
+- build\(deps\): bump types-setuptools from 84.2.0.20261104 to 84.2.0.20261204 [\#1555](https://github.com/voxpupuli/puppetboard/pull/1555) ([dependabot[bot]](https://github.com/apps/dependabot))
+- build\(deps\): bump the python group across 1 directory with 3 updates [\#1554](https://github.com/voxpupuli/puppetboard/pull/1554) ([dependabot[bot]](https://github.com/apps/dependabot))
+- build\(deps\): bump the python group across 1 directory with 5 updates [\#1549](https://github.com/voxpupuli/puppetboard/pull/1549) ([dependabot[bot]](https://github.com/apps/dependabot))
+- build\(deps-dev\): bump filelock from 4.2.1 to 4.3.0 [\#1546](https://github.com/voxpupuli/puppetboard/pull/1546) ([dependabot[bot]](https://github.com/apps/dependabot))
+- build\(deps\): bump types-setuptools from 84.2.0.20261104 to 84.2.0.20261204 [\#1544](https://github.com/voxpupuli/puppetboard/pull/1544) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Document release process [\#1540](https://github.com/voxpupuli/puppetboard/pull/1540) ([bastelfreak](https://github.com/bastelfreak))
+- build\(deps\): bump the python group across 1 directory with 5 updates [\#1536](https://github.com/voxpupuli/puppetboard/pull/1536) ([dependabot[bot]](https://github.com/apps/dependabot))
+- build\(deps\): bump types-requests from 2.33.0.20261006 to 2.33.0.20261030 [\#1530](https://github.com/voxpupuli/puppetboard/pull/1530) ([dependabot[bot]](https://github.com/apps/dependabot))
+- build\(deps\): bump types-requests from 2.33.0.20261006 to 2.33.0.20261030 [\#1524](https://github.com/voxpupuli/puppetboard/pull/1524) ([dependabot[bot]](https://github.com/apps/dependabot))
+- build\(deps\): bump the python group with 10 updates [\#1523](https://github.com/voxpupuli/puppetboard/pull/1523) ([dependabot[bot]](https://github.com/apps/dependabot))
+- build\(deps\): bump python from 3.15.0rc3-alpine to 3.16.0a2-alpine [\#1517](https://github.com/voxpupuli/puppetboard/pull/1517) ([dependabot[bot]](https://github.com/apps/dependabot))
+- build\(deps-dev\): bump soupsieve from 2.10 to 4.0 [\#1515](https://github.com/voxpupuli/puppetboard/pull/1515) ([dependabot[bot]](https://github.com/apps/dependabot))
+- build\(deps\): bump the python group across 1 directory with 13 updates [\#1514](https://github.com/voxpupuli/puppetboard/pull/1514) ([dependabot[bot]](https://github.com/apps/dependabot))
+- build\(deps\): bump certifi from 2026.7.22 to 2026.10.18 [\#1511](https://github.com/voxpupuli/puppetboard/pull/1511) ([dependabot[bot]](https://github.com/apps/dependabot))
+- build\(deps-dev\): bump filelock from 4.0.12 to 4.2.1 [\#1510](https://github.com/voxpupuli/puppetboard/pull/1510) ([dependabot[bot]](https://github.com/apps/dependabot))
+- build\(deps\): bump pylint from 3.3.9 to 4.0.9 [\#1509](https://github.com/voxpupuli/puppetboard/pull/1509) ([dependabot[bot]](https://github.com/apps/dependabot))
+
 ## [v8.1.0](https://github.com/voxpupuli/puppetboard/tree/v8.1.0) (2026-10-12)
 
 [Full Changelog](https://github.com/voxpupuli/puppetboard/compare/v8.0.0...v8.1.0)
@@ -72,6 +126,10 @@ All notable changes to this project will be documented in this file.
 
 [Full Changelog](https://github.com/voxpupuli/puppetboard/compare/v7.0.2...v7.0.3)
 
+**Implemented enhancements:**
+
+- Improve color palette consistency [\#1406](https://github.com/voxpupuli/puppetboard/pull/1406) ([rismoney](https://github.com/rismoney))
+
 **Fixed bugs:**
 
 - Query form has issues with LocalStorage "selectedPresetIndex" when links to the query page are opened [\#1400](https://github.com/voxpupuli/puppetboard/issues/1400)
@@ -94,7 +152,6 @@ All notable changes to this project will be documented in this file.
 - build\(deps\): bump python from 3.15.0a7-alpine to 3.15.0a8-alpine [\#1417](https://github.com/voxpupuli/puppetboard/pull/1417) ([dependabot[bot]](https://github.com/apps/dependabot))
 - build\(deps\): bump pytest-cov from 7.0.0 to 7.1.0 in the python group [\#1410](https://github.com/voxpupuli/puppetboard/pull/1410) ([dependabot[bot]](https://github.com/apps/dependabot))
 - build\(deps\): bump the python group across 1 directory with 2 updates [\#1408](https://github.com/voxpupuli/puppetboard/pull/1408) ([dependabot[bot]](https://github.com/apps/dependabot))
-- Improve color palette consistency [\#1406](https://github.com/voxpupuli/puppetboard/pull/1406) ([rismoney](https://github.com/rismoney))
 
 ## [v7.0.2](https://github.com/voxpupuli/puppetboard/tree/v7.0.2) (2026-03-19)
 
@@ -351,10 +408,6 @@ There were some pipeline issues for the 6.0.0, so it's not available on pypi. Th
 **Implemented enhancements:**
 
 - Update README for SECRET\_KEY and SSL Setup [\#985](https://github.com/voxpupuli/puppetboard/pull/985) ([tuxmea](https://github.com/tuxmea))
-
-**Fixed bugs:**
-
-- Facts only showing RedHat [\#961](https://github.com/voxpupuli/puppetboard/issues/961)
 
 **Closed issues:**
 
