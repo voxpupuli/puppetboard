@@ -6,7 +6,6 @@
 [![codecov](https://codecov.io/gh/voxpupuli/puppetboard/branch/master/graph/badge.svg?token=uez5RoiU6I)](https://codecov.io/gh/voxpupuli/puppetboard)
 [![By Voxpupuli](https://img.shields.io/badge/by-Vox%20Pupuli%20%F0%9F%A6%8A-ef902f.svg)](http://voxpupuli.org)
 
-
 Puppetboard is a web interface to [PuppetDB](https://puppet.com/docs/puppetdb/latest/index.html) aiming to replace
 the reporting functionality of [Puppet Enterprise console (previously: Puppet Dashboard)](https://puppet.com/docs/pe/latest/console_accessing.html)
 for the open source Puppet.
@@ -23,7 +22,6 @@ See [more screenshots here](#more-screenshots).
 * [Getting Help](#getting-help)
 * [Contributing](#contributing)
 * [Legal](#legal)
-* [Make a new release](#make-a-new-release)
 
 ## Requirements<a id="requirements"></a>
 
@@ -46,6 +44,7 @@ To see how to get it working with RedHat/Centos 7 check out these [docs](https:/
 ### Using Docker
 
 We provide an official Docker image in:
+
 * [GitHub Container Registry](https://github.com/orgs/voxpupuli/packages/container/package/puppetboard),
 * [Dockerhub](https://hub.docker.com/r/voxpupuli/puppetboard).
 
@@ -59,6 +58,7 @@ docker run -it \
   --net=host \
   ghcr.io/voxpupuli/puppetboard
 ```
+
 Note: you must provide a secret key! Generate one for example by running `ruby -e "require 'securerandom'; puts SecureRandom.hex(32)"`.
 
 Optionally you can set `PUPPETBOARD_URL_PREFIX` env variable to a value like `/puppetboard` to run the app under a URL prefix.
@@ -125,6 +125,7 @@ Within an air gapped environment you want to load all content from your local pu
 Add: `'OFFLINE_MODE=true',` to the `env` parameter list of the `docker::run` Puppet type.
 
 We also provide the Dockerfile, so you can build the image yourself:
+
 ```bash
 docker build -t puppetboard .
 ```
@@ -137,7 +138,7 @@ You can run the app on your OpenShift environment with these commands:
 
 ```bash
 # Import the template into OpenShift
-oc create -f puppetboard-s2i-template.yaml 
+oc create -f puppetboard-s2i-template.yaml
 
 # Create the Puppetboard application and supporting Pods.
 oc new-app -p PUPPETDB_HOST=puppetdb.fqdn.com \
@@ -160,14 +161,14 @@ This will build Puppetboard version v5.4.0 that queries the PuppetDB server on T
 
 The following is a list of OpenShift parameters that you can pass to the ``oc`` command to customize the application:
 
-- `PUPPETBOARD_SERVICE_NAME`: This is the name that will be used for application.  Deployment Configs, Build Configs 
+- `PUPPETBOARD_SERVICE_NAME`: This is the name that will be used for application.  Deployment Configs, Build Configs
     Services, Routes and Pods will use this value for their names as well.  You can instantiate multiple applications
     by using different names in ``oc new-app``.  Defaults to 'puppetboard'.
 - `PUPPETDB_HOST`: This is the name of the PuppetDB host that Puppetboard will query for its reports.  Defaults to 'puppetdb'.
 - `PUPPETDB_PORT`: This is tcp port on the `PUPPETDB_HOST` for queries.  Defaults to '8080'.
 - `PUPPETBOARD_SECRET_KEY`: Identical to `SECRET_KEY` (below).  Defaults to a random 40 character string.
 - `PUPPETBOARD_PORT`: The TCP port on which the Puppetboard docker image presents the web interface.  This is not the
-    user-facing web interface.  Rather, it's the port that the OpenShift route forwards **to**.  
+    user-facing web interface.  Rather, it's the port that the OpenShift route forwards **to**.
 - `SERVICE_PORT`: The TCP port on which the Puppetboard service offers its user-facing web interface on OpenShift.  Defaults to '80'.
 - `PUPPETBOARD_SOURCE_REPOSITORY_URL`: The URL to the Puppetboard repository.  Defaults to 'https://github.com/voxpupuli/puppetboard.git'.
 - `PUPPETBOARD_SOURCE_REPOSITORY_REF`: The branch/tag/ref for Puppetboard.  Defaults to 'master'.
@@ -229,15 +230,15 @@ and you won't need a custom settings file.
 
 Assuming your webserver and PuppetDB machine are not identical you will at least have to change the following settings:
 
--   `PUPPETDB_HOST`
--   `PUPPETDB_PORT`
+- `PUPPETDB_HOST`
+- `PUPPETDB_PORT`
 
 By default PuppetDB requires SSL to be used when a non-local client wants to connect. Therefore you'll also have to
 supply the following settings:
 
--   `PUPPETDB_SSL_VERIFY = True`
--   `PUPPETDB_KEY = /path/to/private/keyfile.pem`
--   `PUPPETDB_CERT = /path/to/public/keyfile.crt`
+- `PUPPETDB_SSL_VERIFY = True`
+- `PUPPETDB_KEY = /path/to/private/keyfile.pem`
+- `PUPPETDB_CERT = /path/to/public/keyfile.crt`
 
 When using the Puppetboard Docker image, you may also pass Puppetboard it's certificate contents via these environment
 variables, either as a multiline string or pre-base64 encoded. This can be useful where the certificate is stored in a
@@ -339,21 +340,26 @@ Puppetboard relies on the [pypuppetdb](https://pypi.org/project/pypuppetdb/) lib
 and is built with the help of the [Flask](https://flask.palletsprojects.com) microframework.
 
 The recommended way to hack on Puppetboard is to:
+
 1. fork/clone the Github repository;
 2. create a work virtualenv;
-```bash
-$ python -m venv venv
-$ . venv/bin/activate # run `deactivate` to exit the virtualenv
-```
+
+    ```bash
+    $ python -m venv venv
+    $ . venv/bin/activate # run `deactivate` to exit the virtualenv
+    ```
+
 3. install requirements.
-```bash
-$ pip install --upgrade wheel setuptools
-$ pip install -e .
-$ pip install --upgrade -r requirements-test.txt
-$ mypy --install-types --non-interactive puppetboard/ test/
-```
+
+    ```bash
+    $ pip install --upgrade wheel setuptools
+    $ pip install -e .
+    $ pip install --upgrade -r requirements-test.txt
+    $ mypy --install-types --non-interactive puppetboard/ test/
+    ```
 
 You can then run the tests with:
+
 ```bash
 pytest --cov=. --cov-report=xml --strict-markers --mypy puppetboard test
 pylint --errors-only puppetboard test
@@ -410,9 +416,19 @@ The preferred format of a commit message:
 If you'd like a more elaborate guide on how to write and format your commit messages have a look at [this post
 by Tim Pope](https://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html).
 
-### Build a release
+### Make a new release
 
-please see: [RELEASE.md](RELEASE.md)
+* Set a GitHub token as environment variable: `export CHANGELOG_GITHUB_TOKEN=github_pat_...`
+* Install changelog generator dependencies: `bundle config set --local with release; bundle install; bundle update`
+* On a fork, do `git switch -c release-x.y.z`
+* Set a new version in `pyproject.toml`.
+  With poetry locally, you can also do `poetry version <patch, minor, major, prepatch, preminor, premajor, prerelease>` to automatically update.
+* Run `bundle exec rake changelog`
+* Read the diff in `CHANGELOG.md`, maybe adjust the version and run the generator again, open a PR
+* Get a review, merge it
+* Add the upstream remote once: `git remote add upstream https://github.com/voxpupuli/puppetboard.git`
+* Create a matching tag for the new version, with a leading `v`, push the tag: `git switch master; git pull upstream; git tag --annotate vX.Y.Z; git push upstream vX.Y.Z`
+* GitHub Actions CI will publish to pypi and to Dockerhub
 
 ## More Screenshots<a id="more-screenshots"></a>
 
@@ -472,19 +488,8 @@ please see: [RELEASE.md](RELEASE.md)
 
 ![Class view](https://raw.githubusercontent.com/voxpupuli/puppetboard/master/screenshots/class.png)
 
-# Legal<a id="legal"></a>
+## Legal<a id="legal"></a>
 
 The app code is licensed under the [Apache License, Version 2.0](./LICENSE).
 
 The favicon has been created based on the icon created by [ShellyCoen](https://github.com/ShellyCoen/) under the [Creative Commons Attribution-ShareAlike 4.0 International License](http://creativecommons.org/licenses/by-sa/4.0/), downloaded from the [voxpupuli/logos](https://github.com/voxpupuli/logos), resized and centered.
-
-# Make a new release
-
-* set a GitHub token as environment variable: `export CHANGELOG_GITHUB_TOKEN=github_pat_...`
-* Install changelog generator dependencies: `bundle config set --local with release; bundle install; bundle update`
-* Set a new version in `pyproject.toml`
-* run `bundle exec rake changelog`
-* Read the diff in CHANGELOG.md, maybe adjust the version and run the generator again, open a PR
-* Get a review, merge it
-* Create a matching tag for the new version, with a leading `v`, push the tag
-* CI will publish to pypi and to Dockerhub
