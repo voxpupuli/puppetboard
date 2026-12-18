@@ -13,10 +13,10 @@ MarkupSafe==3.0.4
 packaging==26.4
 pyparsing==3.3.3
 pypuppetdb==4.0.0
-PyYAML==6.0.4
+PyYAML==6.0.5
 requests==2.34.2
 typing_extensions==4.16.0
-urllib3==2.8.0
+urllib3==2.8.1
 Werkzeug==3.1.9
 WTForms==3.3.2
 zipp==4.1.2
