@@ -1,4 +1,5 @@
 import json
+from types import SimpleNamespace
 
 from bs4 import BeautifulSoup
 
@@ -159,7 +160,7 @@ def test_fact_json_with_graph(client, mocker,
     assert 'data' in result_json
     assert len(result_json['data']) == 6
     for line in result_json['data']:
-        assert len(line) == 2
+        assert len(line) == 3
 
     assert 'chart' in result_json
     assert len(result_json['chart']) == 5
@@ -193,7 +194,7 @@ def test_fact_json_without_graph(client, mocker,
     assert 'data' in result_json
     assert len(result_json['data']) == 4
     for line in result_json['data']:
-        assert len(line) == 2
+        assert len(line) == 3
 
     assert 'chart' not in result_json
 
@@ -224,9 +225,77 @@ def test_fact_value_json(client, mocker,
     assert 'data' in result_json
     assert len(result_json['data']) == 4
     for line in result_json['data']:
-        assert len(line) == 1
+        assert len(line) == 2
 
     assert 'chart' not in result_json
+
+
+def test_fact_json_facts_timestamp(client, mocker,
+                                   mock_puppetdb_environments,
+                                   mock_puppetdb_default_nodes):
+    query_data = {'facts': [[{
+        'certname': 'node-failed',
+        'name': 'architecture',
+        'value': 'amd64',
+        'environment': 'production'
+    }]]}
+    dbquery = MockDbQuery(query_data)
+    mocker.patch.object(app.puppetdb, '_query', side_effect=dbquery.get)
+
+    rv = client.get('/fact/architecture/json')
+    assert rv.status_code == 200
+
+    line = json.loads(rv.data.decode('utf-8'))['data'][0]
+    assert len(line) == 3
+    timestamp = BeautifulSoup(line[2], 'html.parser').find('span')
+    assert timestamp['data-localise'] == 'true'
+    assert timestamp.text == '2013-08-01 09:57:00+00:00'
+
+    node_query = mock_puppetdb_default_nodes.call_args.kwargs['query']
+    assert 'facts_environment' in str(node_query)
+    assert 'production' in str(node_query)
+
+
+def test_fact_json_escapes_facts_timestamp(client, mocker,
+                                           mock_puppetdb_environments):
+    query_data = {'facts': [[{
+        'certname': 'node-failed',
+        'name': 'some_fact',
+        'value': 'x',
+        'environment': 'production'
+    }]]}
+    dbquery = MockDbQuery(query_data)
+    mocker.patch.object(app.puppetdb, '_query', side_effect=dbquery.get)
+    mocker.patch.object(
+        app.puppetdb, 'nodes',
+        return_value=[SimpleNamespace(
+            name='node-failed',
+            facts_timestamp='<img src=x onerror=alert(1)>')])
+
+    rv = client.get('/fact/some_fact/json')
+    assert rv.status_code == 200
+
+    line = json.loads(rv.data.decode('utf-8'))['data'][0]
+    assert '<img' not in line[2]
+    assert '&lt;img src=x onerror=alert(1)&gt;' in line[2]
+
+
+def test_fact_view_has_facts_updated_column(client, mocker,
+                                            mock_puppetdb_environments,
+                                            mock_puppetdb_default_nodes):
+    rv = client.get('/%2A/fact/augeas')
+    assert rv.status_code == 200
+    soup = BeautifulSoup(rv.data, 'html.parser')
+    headers = [th.get_text(strip=True)
+               for th in soup.select('#facts_table thead th')]
+    assert headers == ['Node', 'Value', 'Facts updated']
+
+    rv = client.get('/%2A/fact/augeas/amd64')
+    assert rv.status_code == 200
+    soup = BeautifulSoup(rv.data, 'html.parser')
+    headers = [th.get_text(strip=True)
+               for th in soup.select('#facts_table thead th')]
+    assert headers == ['Node', 'Facts updated']
 
 
 def test_node_facts_json(client, mocker,
@@ -308,7 +377,7 @@ def test_structured_fact_json(client, mocker,
     assert 'data' in result_json
     assert len(result_json['data']) == 3
     for line in result_json['data']:
-        assert len(line) == 2  # Node and Value columns
+        assert len(line) == 3  # Node, Value and Facts updated columns
 
 
 def test_structured_fact_with_value_filter(client, mocker,
