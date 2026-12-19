@@ -2,7 +2,7 @@ from flask import render_template
 from pypuppetdb.QueryBuilder import AndOperator, EqualsOperator, FunctionOperator, ExtractOperator
 
 from puppetboard.core import get_app, get_puppetdb, environments
-from puppetboard.utils import get_or_abort, check_env
+from puppetboard.utils import get_or_abort, check_env, nodes_in_report_env
 
 app = get_app()
 puppetdb = get_puppetdb()
@@ -38,11 +38,14 @@ def index(env):
     else:
         query = AndOperator()
         query.add(EqualsOperator('report_environment', env))
-        num_nodes_query.add_query(query)
+        num_nodes_count_query = AndOperator()
+        num_nodes_count_query.add(nodes_in_report_env(env))
+        num_nodes_query.add_query(num_nodes_count_query)
         num_resources_query.add_query(EqualsOperator("environment", env))
 
         if app.config['OVERVIEW_FILTER'] is not None:
             query.add(app.config['OVERVIEW_FILTER'])
+            num_nodes_count_query.add(app.config['OVERVIEW_FILTER'])
 
     num_nodes = get_or_abort(
         puppetdb._query,

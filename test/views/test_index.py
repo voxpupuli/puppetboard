@@ -6,6 +6,10 @@ from puppetboard import app
 from test import MockDbQuery
 
 COUNT = '["extract", [["function", "count"]]'
+# nodes whose latest report is in production, see nodes_in_report_env()
+IN_PRODUCTION = ('["and", ["in", "certname", ["extract", ["certname"], '
+                 '["select_reports", ["and", ["=", "environment", "production"], '
+                 '["=", "latest_report?", true]]]]]]')
 
 
 def count_queries(query_mock):
@@ -31,7 +35,7 @@ def test_get_index(client, mocker,
     assert rv.status_code == 200
 
     assert count_queries(query_mock) == {
-        'nodes': COUNT + ', ["and", ["=", "report_environment", "production"]]]',
+        'nodes': COUNT + ', ' + IN_PRODUCTION + ']',
         'resources': COUNT + ', ["=", "environment", "production"]]',
     }
 

@@ -5,7 +5,7 @@ from pypuppetdb.QueryBuilder import (ExtractOperator, AndOperator,
                                      EqualsOperator, FunctionOperator)
 
 from puppetboard.core import get_app, get_puppetdb, environments
-from puppetboard.utils import get_or_abort, check_env
+from puppetboard.utils import get_or_abort, check_env, nodes_in_report_env
 
 app = get_app()
 puppetdb = get_puppetdb()
@@ -28,7 +28,9 @@ def radiator(env):
     else:
         query = AndOperator()
         query.add(EqualsOperator("report_environment", env))
-        metric_query.add_query(query)
+        count_query = AndOperator()
+        count_query.add(nodes_in_report_env(env))
+        metric_query.add_query(count_query)
 
     metrics = get_or_abort(
         puppetdb._query,
