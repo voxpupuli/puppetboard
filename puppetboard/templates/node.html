@@ -17,6 +17,14 @@
   // No per page AJAX
   'serverSide': false,
 {% endmacro %}
+if (navigator.clipboard) {
+  $('#copy-certname').show().on('click', function () {
+    navigator.clipboard.writeText({{ node.name|tojson }}).then(() => {
+      $(this).removeClass('copy outline').addClass('check')
+      setTimeout(() => $(this).removeClass('check').addClass('copy outline'), 1000)
+    }).catch((e) => console.warn('Could not copy the certname:', e))
+  })
+}
 {{ macros.datatable_init(table_html_id="reports_table", ajax_url=url_for('reports_ajax', env=current_env, node_name=node.name), data=None, default_length=config.LITTLE_TABLE_COUNT, length_selector=config.TABLE_COUNT_SELECTOR, extra_options=extra_options) }}
 {{ macros.datatable_init(table_html_id="facts_table", ajax_url=url_for('fact_ajax', env=current_env, node=node.name), data=None, default_length=config.LITTLE_TABLE_COUNT, length_selector=config.TABLE_COUNT_SELECTOR, extra_options=facts_extra_options) }}
 {% endblock onload_script %}
@@ -30,7 +38,7 @@
         <tbody>
           <tr>
             <th>Certname</th>
-            <td style="word-wrap:break-word"><b>{{node.name}}</b></td>
+            <td style="word-wrap:break-word"><b>{{node.name}}</b> <i id="copy-certname" class="copy outline link icon" title="Copy" style="display: none"></i></td>
           </tr>
           <tr>
             <th>Facts &nbsp;&nbsp;&nbsp;&nbsp;<i title='uploaded at' class=' upload icon'></i></th>
