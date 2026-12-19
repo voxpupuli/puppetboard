@@ -110,6 +110,10 @@
       "render": function (data, type, full, meta) {
         data = JSON.parse(data)
 
+        if (type === 'sort' && data[1] != null && typeof data[1].seconds === 'number') {
+          return data[1].seconds
+        }
+
         url = data[0]
         to_show = pretty_print(data[1])
 
