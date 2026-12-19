@@ -34,7 +34,7 @@ def test_radiator_view(client, mocker,
     assert query_mock.call_args.args == ('nodes',)
     assert str(query_mock.call_args.kwargs['query']) == (
         '["extract", [["function", "count"]], '
-        '["and", ["=", "catalog_environment", "production"]]]')
+        '["and", ["=", "report_environment", "production"]]]')
 
 
 def test_radiator_view_all(client, mocker,

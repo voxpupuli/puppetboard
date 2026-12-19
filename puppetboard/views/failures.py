@@ -22,7 +22,7 @@ def failures(env: str, show_error_as: str):
     envs = environments()
     check_env(env, envs)
     if env != '*':
-        nodes_query.add(EqualsOperator("catalog_environment", env))
+        nodes_query.add(EqualsOperator("report_environment", env))
 
     if show_error_as not in ['friendly', 'raw']:
         abort(404)

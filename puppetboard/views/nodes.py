@@ -26,7 +26,7 @@ def nodes(env):
     works. Once pagination is in place we can change this but we'll need to
     provide a search feature instead.
 
-    :param env: Search for nodes in this (Catalog and Fact) environment
+    :param env: Search for nodes in this report environment
     :type env: :obj:`string`
     """
     envs = environments()
@@ -36,7 +36,7 @@ def nodes(env):
     query = AndOperator()
 
     if env != '*':
-        query.add(EqualsOperator("catalog_environment", env))
+        query.add(EqualsOperator("report_environment", env))
 
     if status_arg in ['failed', 'changed', 'unchanged']:
         query.add(EqualsOperator('latest_report_status', status_arg))

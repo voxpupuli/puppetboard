@@ -14,7 +14,7 @@ def index(env):
     """This view generates the index page and displays a set of metrics and
     latest reports on nodes fetched from PuppetDB.
 
-    :param env: Search for nodes in this (Catalog and Fact) environment
+    :param env: Search for nodes in this report environment
     :type env: :obj:`string`
     """
     envs = environments()
@@ -37,7 +37,7 @@ def index(env):
         query = app.config['OVERVIEW_FILTER']
     else:
         query = AndOperator()
-        query.add(EqualsOperator('catalog_environment', env))
+        query.add(EqualsOperator('report_environment', env))
         num_nodes_query.add_query(query)
         num_resources_query.add_query(EqualsOperator("environment", env))
 

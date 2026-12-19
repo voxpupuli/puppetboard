@@ -27,7 +27,7 @@ def radiator(env):
         query = None
     else:
         query = AndOperator()
-        query.add(EqualsOperator("catalog_environment", env))
+        query.add(EqualsOperator("report_environment", env))
         metric_query.add_query(query)
 
     metrics = get_or_abort(
