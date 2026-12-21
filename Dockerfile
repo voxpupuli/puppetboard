@@ -8,11 +8,11 @@ LABEL org.label-schema.maintainer="Voxpupuli Team <info@voxpupuli.org>" \
       org.label-schema.schema-version="1.0" \
       org.label-schema.dockerfile="/Dockerfile"
 
-ENV PUPPETBOARD_PORT=80
+ENV PUPPETBOARD_PORT=8000
 ENV PUPPETBOARD_HOST=0.0.0.0
 ENV PUPPETBOARD_STATUS_ENDPOINT=/status
 ENV PUPPETBOARD_SETTINGS=docker_settings.py
-EXPOSE 80
+EXPOSE 8000
 
 HEALTHCHECK --interval=1m --timeout=5s --start-period=10s CMD python3 -c "import requests; import sys; rc = 0 if requests.get('http://localhost:${PUPPETBOARD_PORT}${PUPPETBOARD_URL_PREFIX:-}${PUPPETBOARD_STATUS_ENDPOINT}').ok else 255; sys.exit(rc)"
 
