@@ -218,6 +218,27 @@ If you run Puppetboard on a different host than PuppetDB then you may want to co
 allow-list for which certificates are allowed to access data from PuppetDB.
 Please read more about this feature in the [PuppetDB documentation here](https://puppet.com/docs/puppetdb/latest/configure.html#certificate-allowlist).
 
+The Metrics pages use the PuppetDB metrics API (`/metrics/v2`), which by default only allows clients with a certificate.
+If Puppetboard connects without one, e.g. over HTTP on localhost,
+these pages fail with a permission error and PuppetDB logs
+`Forbidden request: ... denied by rule 'puppetlabs puppetdb metrics'`.
+Either connect over HTTPS with a certificate (see `PUPPETDB_KEY` and `PUPPETDB_CERT` below) or,
+if PuppetDB listens only on localhost,
+allow unauthenticated reads of the metrics API by adding this rule to the `rules` in PuppetDB's `auth.conf`:
+
+```
+{
+    match-request: {
+        path: "/metrics"
+        type: path
+        method: get
+    }
+    allow-unauthenticated: true
+    sort-order: 499
+    name: "puppetboard metrics"
+},
+```
+
 ### App settings
 
 Puppetboard will look for a file pointed at by the `PUPPETBOARD_SETTINGS` environment variable.
