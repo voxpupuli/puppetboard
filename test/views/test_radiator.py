@@ -5,6 +5,11 @@ from bs4 import BeautifulSoup
 from puppetboard import app
 from test import MockDbQuery
 
+# nodes whose latest report is in production, see nodes_in_report_env()
+IN_PRODUCTION = ('["and", ["in", "certname", ["extract", ["certname"], '
+                 '["select_reports", ["and", ["=", "environment", "production"], '
+                 '["=", "latest_report?", true]]]]]]')
+
 
 def test_radiator_view(client, mocker,
                        mock_puppetdb_environments,
@@ -34,7 +39,7 @@ def test_radiator_view(client, mocker,
     assert query_mock.call_args.args == ('nodes',)
     assert str(query_mock.call_args.kwargs['query']) == (
         '["extract", [["function", "count"]], '
-        '["and", ["=", "catalog_environment", "production"]]]')
+        + IN_PRODUCTION + ']')
 
 
 def test_radiator_view_all(client, mocker,
