@@ -159,21 +159,24 @@ def test_basic_exception(mock_err_log):
         ("8.0.0", True),
     ],
 )
-def test_db_version(mocker, version, is_ok):
+def test_db_version(mocker, mock_err_log, version, is_ok):
     mocker.patch.object(app.puppetdb, "current_version", return_value=version)
     if is_ok:
         utils.check_db_version(app.puppetdb)
+        mock_err_log.assert_not_called()
     else:
         with pytest.raises(SystemExit) as e:
             utils.check_db_version(app.puppetdb)
-            assert e.code == 1
+        assert e.value.code == 1
+        mock_err_log.assert_called_once()
 
 
 def test_db_invalid_version(mocker, mock_err_log):
     mocker.patch.object(app.puppetdb, 'current_version', return_value='4')
     with pytest.raises(SystemExit) as e:
         utils.check_db_version(app.puppetdb)
-        assert e.code == 2
+    assert e.value.code == 1
+    mock_err_log.assert_called_once()
 
 
 def test_db_http_error(mocker, mock_err_log):
@@ -187,9 +190,8 @@ def test_db_http_error(mocker, mock_err_log):
 
     mocker.patch.object(app.puppetdb, 'current_version',
                         side_effect=raise_http_error)
-    with pytest.raises(SystemExit) as e:
-        utils.check_db_version(app.puppetdb)
-        assert e.code == 2
+    utils.check_db_version(app.puppetdb)
+    mock_err_log.assert_called_once()
 
 
 def test_db_connection_error(mocker, mock_err_log):
@@ -203,9 +205,8 @@ def test_db_connection_error(mocker, mock_err_log):
 
     mocker.patch.object(app.puppetdb, 'current_version',
                         side_effect=connection_error)
-    with pytest.raises(SystemExit) as e:
-        utils.check_db_version(app.puppetdb)
-        assert e.code == 2
+    utils.check_db_version(app.puppetdb)
+    mock_err_log.assert_called_once()
 
 
 def test_db_empty_response(mocker, mock_err_log):
@@ -216,9 +217,8 @@ def test_db_empty_response(mocker, mock_err_log):
 
     mocker.patch.object(app.puppetdb, 'current_version',
                         side_effect=connection_error)
-    with pytest.raises(SystemExit) as e:
-        utils.check_db_version(app.puppetdb)
-        assert e.code == 2
+    utils.check_db_version(app.puppetdb)
+    mock_err_log.assert_called_once()
 
 
 def test_iter():
