@@ -83,7 +83,12 @@ $.fn.factList = function () {
 $(document).ready(function () {
   $("[data-localise]").transformDatetime()
 
-  let dataTable = $("#main-table").DataTable()
+  let dataTable = $("#main-table").DataTable({
+    stateSave: true,
+    stateSaveParams: function (settings, data) {
+      data.search.search = ''
+    },
+  })
   $("#main-table-search").on("input", function () {
     dataTable.search(this.value).draw()
   })
