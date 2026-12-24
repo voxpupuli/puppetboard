@@ -1,4 +1,4 @@
-FROM python:3.15.2-alpine
+FROM python:3.15.3-alpine
 
 LABEL org.label-schema.maintainer="Voxpupuli Team <info@voxpupuli.org>" \
       org.label-schema.vendor="Voxpupuli" \
