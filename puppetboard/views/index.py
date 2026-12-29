@@ -1,3 +1,5 @@
+import time
+
 from flask import render_template
 from pypuppetdb.QueryBuilder import AndOperator, EqualsOperator, FunctionOperator, ExtractOperator
 
@@ -6,6 +8,42 @@ from puppetboard.utils import get_or_abort, check_env
 
 app = get_app()
 puppetdb = get_puppetdb()
+
+# env -> (expiry, metrics), kept per worker process
+overview_metrics_cache: dict = {}
+
+
+def get_overview_metrics(env, num_nodes_query, num_resources_query):
+    """Count nodes and resources for the overview, reusing the previous
+    counts for OVERVIEW_METRICS_CACHE_SECONDS, since counting every resource
+    can take seconds on a large PuppetDB.
+    """
+    ttl = app.config['OVERVIEW_METRICS_CACHE_SECONDS']
+    cached = overview_metrics_cache.get(env)
+    if cached is not None and cached[0] > time.monotonic():
+        return cached[1]
+
+    num_nodes = get_or_abort(
+        puppetdb._query,
+        'nodes',
+        query=num_nodes_query)
+    num_resources = get_or_abort(
+        puppetdb._query,
+        'resources',
+        query=num_resources_query)
+    metrics = {
+        'num_nodes': num_nodes[0]['count'],
+        'num_resources': num_resources[0]['count'],
+    }
+    try:
+        metrics['avg_resources_node'] = "{0:10.0f}".format(
+            (num_resources[0]['count'] / num_nodes[0]['count']))
+    except ZeroDivisionError:
+        metrics['avg_resources_node'] = 0
+
+    if ttl > 0:
+        overview_metrics_cache[env] = (time.monotonic() + ttl, metrics)
+    return metrics
 
 
 @app.route('/', defaults={'env': app.config['DEFAULT_ENVIRONMENT']})
@@ -18,11 +56,6 @@ def index(env):
     :type env: :obj:`string`
     """
     envs = environments()
-    metrics = {
-        'num_nodes': 0,
-        'num_resources': 0,
-        'avg_resources_node': 0,
-    }
 
     if env != app.config['DEFAULT_ENVIRONMENT']:
         check_env(env, envs)
@@ -44,21 +77,7 @@ def index(env):
         if app.config['OVERVIEW_FILTER'] is not None:
             query.add(app.config['OVERVIEW_FILTER'])
 
-    num_nodes = get_or_abort(
-        puppetdb._query,
-        'nodes',
-        query=num_nodes_query)
-    num_resources = get_or_abort(
-        puppetdb._query,
-        'resources',
-        query=num_resources_query)
-    metrics['num_nodes'] = num_nodes[0]['count']
-    metrics['num_resources'] = num_resources[0]['count']
-    try:
-        metrics['avg_resources_node'] = "{0:10.0f}".format(
-            (num_resources[0]['count'] / num_nodes[0]['count']))
-    except ZeroDivisionError:
-        metrics['avg_resources_node'] = 0
+    metrics = get_overview_metrics(env, num_nodes_query, num_resources_query)
 
     nodes = get_or_abort(puppetdb.nodes,
                          query=query,

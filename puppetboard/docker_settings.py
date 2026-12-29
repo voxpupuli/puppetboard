@@ -87,6 +87,7 @@ DISPLAYED_METRICS = [x.strip() for x in os.getenv('DISPLAYED_METRICS',
 OFFLINE_MODE = coerce_bool(os.getenv('OFFLINE_MODE'), False)
 ENABLE_CATALOG = coerce_bool(os.getenv('ENABLE_CATALOG'), False)
 OVERVIEW_FILTER = os.getenv('OVERVIEW_FILTER', None)
+OVERVIEW_METRICS_CACHE_SECONDS = int(os.getenv('OVERVIEW_METRICS_CACHE_SECONDS', '0'))
 PAGE_TITLE = os.getenv('PAGE_TITLE', 'Puppetboard')
 
 GRAPH_FACTS_DEFAULT = ','.join(['architecture', 'clientversion', 'domain',

@@ -274,6 +274,8 @@ Other settings that might be interesting, in no particular order:
 - `PUPPETDB_TIMEOUT`: Defaults to 20 seconds, but you might need to increase this value. It depends on how big the
     results are when querying PuppetDB. This behaviour will change in a future release when pagination will be introduced.
 - `UNRESPONSIVE_HOURS`: The amount of hours since the last check-in after which a node is considered unresponsive.
+- `OVERVIEW_METRICS_CACHE_SECONDS`: How long, in seconds, to reuse the node and resource totals on the overview
+    page before querying PuppetDB again. Defaults to `0`, which queries them on every page load.
 - `LOGLEVEL`: A string representing the loglevel. It defaults to `'info'` but can be changed to `'warning'` or
     `'critical'` for less verbose logging or `'debug'` for more information.
 - `ENABLE_QUERY`: Defaults to `True` causing a Query tab to show up in the web interface allowing users to write
