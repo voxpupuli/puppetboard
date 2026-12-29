@@ -8,7 +8,8 @@ from test import MockDbQuery
 
 def test_facts_view(client, mocker, mock_puppetdb_environments):
     query_data = {
-        'fact-names': [[chr(i) for i in range(ord('a'), ord('z') + 1)]]
+        'fact-names': [[chr(i) for i in range(ord('a'), ord('z') + 1)]],
+        'fact-paths': [[]],
     }
 
     dbquery = MockDbQuery(query_data)
@@ -23,6 +24,34 @@ def test_facts_view(client, mocker, mock_puppetdb_environments):
     searchable = soup.find('div', {'class': 'searchable'})
     vals = searchable.find_all('div', {'class': 'column'})
     assert len(vals) == 4
+
+
+def test_facts_view_marks_only_hash_facts_as_structured(client, mocker,
+                                                       mock_puppetdb_environments):
+    query_data = {
+        'fact-names': [['disks', 'gone', 'hostname', 'ssh_keys']],
+        'fact-paths': [
+            [{'name': 'disks'}, {'name': 'gone'}, {'name': 'ssh_keys'}],
+            [{'path': ['disks', 'sda', 'size'], 'type': 'string', 'name': 'disks'}],
+            [],
+            [{'path': ['ssh_keys', 0], 'type': 'string', 'name': 'ssh_keys'}],
+        ],
+    }
+    dbquery = MockDbQuery(query_data)
+    query_mock = mocker.patch.object(app.puppetdb, '_query', side_effect=dbquery.get)
+
+    rv = client.get('/facts')
+    assert rv.status_code == 200
+    soup = BeautifulSoup(rv.data, 'html.parser')
+    parents = [li.find('a').text for li in soup.find_all('li', {'class': 'fact-parent-container'})]
+    assert parents == ['disks']
+
+    calls = [c for c in query_mock.call_args_list if c.args[0] != 'environments']
+    assert [c.args[0] for c in calls] == ['fact-names'] + ['fact-paths'] * 4
+    assert str(calls[1].kwargs['query']) == (
+        '["extract", ["name"], [">", "depth", 0], ["group_by", "name"]]')
+    assert str(calls[2].kwargs['query']) == '["and", ["=", "name", "disks"], [">", "depth", 0]]'
+    assert calls[2].kwargs['limit'] == 1
 
 
 def test_facts_view_empty_when_no_facts(client,
@@ -614,29 +643,13 @@ def test_facts_page_shows_structured_facts_as_parents(client, mocker,
     # Mock fact names
     fact_names_query = {'fact-names': [fact_names]}
 
-    # Mock fact values - os is structured, others are simple
-    facts_query = {'facts': []}
-    facts_query['facts'].append([])
-    facts_query['facts'][0].append({
-        'certname': 'node-1',
-        'name': 'hostname',
-        'value': 'server01',
-        'environment': 'production'
-    })
-    facts_query['facts'][0].append({
-        'certname': 'node-1',
-        'name': 'os',
-        'value': {'name': 'Ubuntu', 'release': {'full': '20.04'}},
-        'environment': 'production'
-    })
-    facts_query['facts'][0].append({
-        'certname': 'node-1',
-        'name': 'kernel',
-        'value': 'Linux',
-        'environment': 'production'
-    })
+    # Mock fact paths - os is structured, others are simple
+    fact_paths_query = {'fact-paths': [
+        [{'name': 'os'}],
+        [{'path': ['os', 'name'], 'type': 'string', 'name': 'os'}],
+    ]}
 
-    query_data = {**fact_names_query, **facts_query}
+    query_data = {**fact_names_query, **fact_paths_query}
     dbquery = MockDbQuery(query_data)
     mocker.patch.object(app.puppetdb, '_query', side_effect=dbquery.get)
 

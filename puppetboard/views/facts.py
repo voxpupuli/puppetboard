@@ -6,7 +6,9 @@ from flask import (
 )
 from markupsafe import escape
 from pypuppetdb.QueryBuilder import (AndOperator,
-                                     EqualsOperator)
+                                     EqualsOperator,
+                                     ExtractOperator,
+                                     GreaterOperator)
 
 from puppetboard.core import get_app, get_puppetdb, environments
 from puppetboard.utils import (check_env, get_or_abort, parse_python, get_all_fact_paths,
@@ -268,53 +270,25 @@ def facts(env):
     fact_names = get_or_abort(puppetdb.fact_names)
     base_facts = sorted(fact_names) if fact_names else []
 
-    # Build query for environment filter
-    query = AndOperator()
-    if env != '*':
-        query.add(EqualsOperator("environment", env))
-
-    # if we have not added any operations to the query,
-    # then make it explicitly empty
-    if len(query.operations) == 0:
-        query = None
-
-    # Efficiently detect structured facts by sampling just ONE fact value per fact name
-    # This avoids the N+1 query problem by using a single bulk query
-    expanded_facts = []
-
-    fact_samples = {}
-    fact_all_keys = {}  # Track ALL keys seen across all nodes for dict facts
-
-    # Only query for fact samples if we have facts to check
+    # One row per nested fact, instead of every node's facts (hundreds of MB on large fleets).
+    structured_facts = set()
     if base_facts:
-        # Get ALL facts in one query to detect structure AND collect all keys
-        # This is MUCH faster than querying each fact individually
-        try:
-            all_facts = get_or_abort(puppetdb.facts, query=query)
+        nested_facts = ExtractOperator()
+        nested_facts.add_field('name')
+        nested_facts.add_query(GreaterOperator('depth', 0))
+        nested_facts.add_group_by('name')
+        for nested_fact in get_or_abort(puppetdb.fact_paths, query=nested_facts):
+            # One path tells a hash from an array: after the name comes a key or an index.
+            sample_query = AndOperator()
+            sample_query.add(EqualsOperator('name', nested_fact['name']))
+            sample_query.add(GreaterOperator('depth', 0))
+            sample = get_or_abort(puppetdb.fact_paths, query=sample_query, limit=1)
+            if sample and isinstance(sample[0]['path'][1], str):
+                structured_facts.add(nested_fact['name'])
 
-            if all_facts:  # Handle None or empty results
-                for fact_obj in all_facts:
-                    fact_name = fact_obj.name
-
-                    # Keep first sample value for structure detection
-                    if fact_name not in fact_samples:
-                        fact_samples[fact_name] = fact_obj.value
-
-                    # For dict facts, collect ALL keys across all nodes
-                    # This ensures we show complete list for variable-key facts
-                    if isinstance(fact_obj.value, dict):
-                        if fact_name not in fact_all_keys:
-                            fact_all_keys[fact_name] = set()
-                        fact_all_keys[fact_name].update(fact_obj.value.keys())
-        except (TypeError, AttributeError):
-            # Handle test scenarios where facts query may not be properly mocked
-            pass
-
-    # Now expand structured facts - group by parent
+    expanded_facts = []
     for base_fact in base_facts:
-        sample_value = fact_samples.get(base_fact)
-
-        if sample_value is not None and isinstance(sample_value, dict):
+        if base_fact in structured_facts:
             # This is a structured fact - add as collapsible parent with lazy-loaded children
             expanded_facts.append({
                 'name': base_fact,
