@@ -18,6 +18,7 @@
     display: inline-block;
     width: 16px;
     text-align: center;
+    margin-left: -20px;
     margin-right: 4px;
     user-select: none;
     color: #666;
@@ -109,6 +110,7 @@ function toggleFactChildren(toggleIcon) {
                   toggle.title = 'Click to expand/collapse';
                   toggle.style.fontSize = '10px';
                   toggle.style.width = '12px';
+                  toggle.style.marginLeft = '-14px';
                   toggle.style.marginRight = '2px';
                   toggle.onclick = function() { toggleFactChildren(this); };
                   li.appendChild(toggle);
