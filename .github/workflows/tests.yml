@@ -33,7 +33,7 @@ jobs:
           poetry run pylint --errors-only puppetboard test
       - name: Upload coverage to Codecov
         if: github.repository_owner == 'voxpupuli'
-        uses: codecov/codecov-action@v7.1.1
+        uses: codecov/codecov-action@v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: true
