@@ -271,3 +271,10 @@ def test_scheduler_jobs_custom(cleanup_env):
         assert 'trigger' in job
         assert 'seconds' in job
         assert 600 == job['seconds']
+
+
+def test_overview_metrics_cache_seconds(cleanup_env):
+    assert docker_settings.OVERVIEW_METRICS_CACHE_SECONDS == 0
+    os.environ['OVERVIEW_METRICS_CACHE_SECONDS'] = '300'
+    reload(docker_settings)
+    assert docker_settings.OVERVIEW_METRICS_CACHE_SECONDS == 300

@@ -1,7 +1,9 @@
+import pytest
 from bs4 import BeautifulSoup
 from pypuppetdb.QueryBuilder import EqualsOperator
 
 from puppetboard import app
+from puppetboard.views import index
 from test import MockDbQuery
 
 COUNT = '["extract", [["function", "count"]]'
@@ -10,6 +12,29 @@ COUNT = '["extract", [["function", "count"]]'
 def count_queries(query_mock):
     return {c.args[0]: str(c.kwargs['query'])
             for c in query_mock.call_args_list}
+
+
+@pytest.fixture(autouse=True)
+def clear_overview_metrics_cache():
+    index.overview_metrics_cache.clear()
+    yield
+    index.overview_metrics_cache.clear()
+
+
+def mock_counts(mocker, *counts):
+    query_data = {
+        'nodes': [[{'count': n}] for n, _ in counts],
+        'resources': [[{'count': r}] for _, r in counts],
+    }
+    dbquery = MockDbQuery(query_data)
+    return mocker.patch.object(app.puppetdb, '_query', side_effect=dbquery.get)
+
+
+def overview_totals(rv):
+    soup = BeautifulSoup(rv.data, 'html.parser')
+    vals = soup.find_all('h1',
+                         {"class": "ui header darkblue no-margin-bottom"})
+    return [v.string for v in vals[:2]]
 
 
 def test_get_index(client, mocker,
@@ -145,3 +170,55 @@ def test_index_all_environment_column(client, mocker,
     assert table['data-order'] == '[[ 3, "desc" ]]'
     cells = table.tbody.find('tr').find_all('td')
     assert cells[2].text == 'production'
+
+
+def test_index_metrics_not_cached_by_default(client, mocker,
+                                             mock_puppetdb_environments,
+                                             mock_puppetdb_default_nodes):
+    query_mock = mock_counts(mocker, (10, 40), (11, 44))
+
+    assert overview_totals(client.get('/')) == ['10', '40']
+    assert overview_totals(client.get('/')) == ['11', '44']
+    assert query_mock.call_count == 4
+
+
+def test_index_metrics_cached(client, mocker,
+                              mock_puppetdb_environments,
+                              mock_puppetdb_default_nodes):
+    mocker.patch.dict(app.app.config, {'OVERVIEW_METRICS_CACHE_SECONDS': 60})
+    mocker.patch.object(index.time, 'monotonic', side_effect=[1000, 1059])
+    query_mock = mock_counts(mocker, (10, 40), (11, 44))
+
+    assert overview_totals(client.get('/')) == ['10', '40']
+    assert overview_totals(client.get('/')) == ['10', '40']
+    assert query_mock.call_count == 2
+
+
+def test_index_metrics_cache_expires(client, mocker,
+                                     mock_puppetdb_environments,
+                                     mock_puppetdb_default_nodes):
+    mocker.patch.dict(app.app.config, {'OVERVIEW_METRICS_CACHE_SECONDS': 60})
+    mocker.patch.object(index.time, 'monotonic', side_effect=[1000, 1060, 1060])
+    query_mock = mock_counts(mocker, (10, 40), (11, 44))
+
+    assert overview_totals(client.get('/')) == ['10', '40']
+    assert overview_totals(client.get('/')) == ['11', '44']
+    assert query_mock.call_count == 4
+
+
+def test_index_metrics_cached_per_environment(client, mocker,
+                                              mock_puppetdb_environments,
+                                              mock_puppetdb_default_nodes):
+    mocker.patch.dict(app.app.config, {'OVERVIEW_METRICS_CACHE_SECONDS': 60})
+    mocker.patch.object(index.time, 'monotonic', return_value=1000)
+    query_mock = mock_counts(mocker, (10, 40), (12, 63))
+
+    assert overview_totals(client.get('/')) == ['10', '40']
+    assert overview_totals(client.get('/%2A/')) == ['12', '63']
+    assert overview_totals(client.get('/')) == ['10', '40']
+    assert overview_totals(client.get('/%2A/')) == ['12', '63']
+    assert count_queries(query_mock) == {
+        'nodes': COUNT + ']',
+        'resources': COUNT + ']',
+    }
+    assert query_mock.call_count == 4
