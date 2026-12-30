@@ -40,6 +40,7 @@ def escape_strings(value):
 def check_db_version(puppetdb):
     """
     Gets the version of puppetdb and exits if it is not an accepted one.
+    Logs an error and continues if puppetdb can't be reached.
     """
     try:
         current_version = puppetdb.current_version()
@@ -52,15 +53,8 @@ def check_db_version(puppetdb):
             log.error(f"The minimum supported version of PuppetDB is {minimum_semver}")
             sys.exit(1)
 
-    except HTTPError as e:
-        log.error(str(e))
-        sys.exit(2)
-    except ConnectionError as e:
-        log.error(str(e))
-        sys.exit(2)
-    except EmptyResponseError as e:
-        log.error(str(e))
-        sys.exit(2)
+    except (HTTPError, ConnectionError, EmptyResponseError) as e:
+        log.error(f"Could not check PuppetDB version: {e}")
 
 
 def check_secret_key(secret_key_value):
