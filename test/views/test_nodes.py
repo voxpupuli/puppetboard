@@ -43,3 +43,5 @@ def test_node_view(client, mocker,
 
     vals = soup.find_all('table', {"id": "reports_table"})
     assert len(vals) == 1
+
+    assert soup.find('i', {"id": "copy-certname"}) is not None
