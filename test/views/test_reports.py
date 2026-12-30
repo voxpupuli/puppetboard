@@ -221,3 +221,15 @@ def test_json_report_escapes_values(client, mocker,
     line = json.loads(rv.data.decode('utf-8'))['data'][0]
     assert line[3] == '&lt;img src=x onerror=alert(1)&gt;'
     assert BeautifulSoup(line[2], 'html.parser').find('a').text == '<b>node</b>'
+
+
+def test_reports_length_menu_has_default_length(client, mocker,
+                                                mock_puppetdb_environments):
+    mocker.patch.dict(app.app.config, {'TABLE_COUNT_SELECTOR': [50],
+                                       'NORMAL_TABLE_COUNT': 100})
+    rv = client.get('/reports')
+    assert rv.status_code == 200
+
+    page = rv.data.decode('utf-8')
+    assert '"lengthMenu": [50, 100],' in page
+    assert '"pageLength": 100,' in page
