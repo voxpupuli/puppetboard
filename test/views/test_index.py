@@ -128,6 +128,26 @@ def test_index_environment_column_hidden(client, mocker,
     assert table['data-order'] == '[[ 2, "desc" ]]'
 
 
+def test_index_facts_timestamp_column(client, mocker,
+                                      mock_puppetdb_environments,
+                                      mock_puppetdb_default_nodes):
+    mocker.patch.object(app.puppetdb, '_query', return_value=[{'count': 10}])
+
+    rv = client.get('/')
+
+    assert rv.status_code == 200
+    soup = BeautifulSoup(rv.data, 'html.parser')
+    table = soup.find(id='main-table')
+    headers = [th.text for th in table.find_all('th')]
+    assert headers.index('Facts') == headers.index('Report') + 1
+
+    facts_cell = table.tbody.find('tr').find_all('td')[headers.index('Facts')]
+    assert facts_cell.get('data-order')
+    link = facts_cell.find('a')
+    assert link['data-localise'] == 'true'
+    assert '2013-08-01' in link.text
+
+
 def test_index_all_environment_column(client, mocker,
                                       mock_puppetdb_environments,
                                       mock_puppetdb_default_nodes):

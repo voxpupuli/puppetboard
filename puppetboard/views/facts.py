@@ -120,12 +120,26 @@ def fact_ajax(env, node, fact, value):
 
     total = len(filtered_facts)
 
+    facts_timestamps = {}
+    if node is None and filtered_facts:
+        node_query = AndOperator()
+        if env != '*':
+            node_query.add(EqualsOperator("facts_environment", env))
+        if len(node_query.operations) == 0:
+            node_query = None
+        nodes = get_or_abort(puppetdb.nodes, query=node_query) or []
+        facts_timestamps = {
+            db_node.name: db_node.facts_timestamp for db_node in nodes
+        }
+
     counts = {}
     json = {
         'draw': draw,
         'recordsTotal': total,
         'recordsFiltered': total,
         'data': []}
+
+    localise = str(app.config['LOCALISE_TIMESTAMP']).lower()
 
     for fact_h in filtered_facts:
         line = []
@@ -150,6 +164,14 @@ def fact_ajax(env, node, fact, value):
                 url_for(
                     'fact', env=env, fact=fact_h.name, value=value_for_url),
                 dumps(fact_h.value)))
+
+        if node is None:
+            timestamp = facts_timestamps.get(fact_h.node)
+            if timestamp:
+                line.append('<span data-localise="{0}">{1}</span>'.format(
+                    localise, str(escape(str(timestamp)))))
+            else:
+                line.append('')
 
         json['data'].append(line)
 
