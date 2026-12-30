@@ -81,10 +81,10 @@
   $(document).ready(function() {
     // Function to load preset data into form
     function loadPreset(selectedOption) {
-      const query = selectedOption.data('query');
-      const endpoint = selectedOption.data('endpoint');
-      const rawJson = selectedOption.data('raw-json');
-      const description = selectedOption.data('description');
+      const query = selectedOption.attr('data-query');
+      const endpoint = selectedOption.attr('data-endpoint');
+      const rawJson = selectedOption.attr('data-raw-json');
+      const description = selectedOption.attr('data-description');
 
       if (query) {
         // Populate form fields
@@ -112,7 +112,7 @@
         const presetSelector = $('#preset-selector');
         presetSelector.val(savedPresetIndex);
         const selectedOption = presetSelector.find('option:selected');
-        if (selectedOption.length > 0 && selectedOption.data('query')) {
+        if (selectedOption.length > 0 && selectedOption.attr('data-query')) {
           loadPreset(selectedOption);
         }
       }
