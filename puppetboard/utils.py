@@ -7,6 +7,8 @@ from typing import Any, Union
 from flask import abort, request, url_for
 from markupsafe import escape
 from packaging.version import parse
+from pypuppetdb.QueryBuilder import (AndOperator, EqualsOperator, ExtractOperator,
+                                     InOperator, SubqueryOperator)
 from pypuppetdb.errors import EmptyResponseError
 from requests.exceptions import ConnectionError, HTTPError
 
@@ -162,6 +164,26 @@ def quote_columns_data(data: str) -> str:
 
     See https://datatables.net/reference/option/columns.data#Types."""
     return data.replace(".", "\\.")
+
+
+def nodes_in_report_env(env: str) -> InOperator:
+    """
+    Nodes whose latest report is in the given environment, for extract queries.
+
+    Same as report_environment = env, which PuppetDB (at least 8.8.1) fails
+    on with an SQL error in extract queries, f.e. counts.
+    """
+    latest_reports = AndOperator()
+    latest_reports.add(EqualsOperator('environment', env))
+    latest_reports.add(EqualsOperator('latest_report?', True))
+    reports = SubqueryOperator('reports')
+    reports.add_query(latest_reports)
+    certnames = ExtractOperator()
+    certnames.add_field('certname')
+    certnames.add_query(reports)
+    query = InOperator('certname')
+    query.add_query(certnames)
+    return query
 
 
 def check_env(env: str, envs: dict):

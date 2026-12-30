@@ -126,7 +126,7 @@
               <a href="{{url_for('node', env=current_env, node_name=node.name)}}">{{ node.name }}</a>
             </td>
             {% if current_env == '*' %}
-            <td>{{ node.catalog_environment }}</td>
+            <td>{{ node.report_environment }}</td>
             {% endif %}
             <td data-order="{{ node.report_timestamp | default('', true) }}">
               {% if node.report_timestamp %}

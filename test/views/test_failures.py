@@ -45,3 +45,14 @@ def test_failures_escapes_fallback_message(client, mocker,
     page = rv.data.decode('utf-8')
     assert xss not in page
     assert 'Node &lt;b&gt;node&lt;/b&gt; is failing' in page
+
+
+def test_failures_query_filters_report_environment(client, mocker,
+                                                   mock_puppetdb_environments):
+    nodes_mock = mocker.patch.object(app.puppetdb, 'nodes',
+                                     side_effect=lambda *a, **kw: iter([]))
+    rv = client.get('/failures')
+    assert rv.status_code == 200
+    assert str(nodes_mock.call_args.kwargs['query']) == (
+        '["and", ["=", "latest_report_status", "failed"], '
+        '["=", "report_environment", "production"]]')

@@ -1,5 +1,7 @@
 from bs4 import BeautifulSoup
 
+from puppetboard import app
+
 
 def test_default_node_view(client, mocker,
                            mock_puppetdb_environments,
@@ -43,3 +45,13 @@ def test_node_view(client, mocker,
 
     vals = soup.find_all('table', {"id": "reports_table"})
     assert len(vals) == 1
+
+
+def test_nodes_query_filters_report_environment(client, mocker,
+                                                mock_puppetdb_environments):
+    nodes_mock = mocker.patch.object(app.puppetdb, 'nodes',
+                                     side_effect=lambda *a, **kw: iter([]))
+    rv = client.get('/nodes')
+    assert rv.status_code == 200
+    assert str(nodes_mock.call_args.kwargs['query']) == (
+        '["and", ["=", "report_environment", "production"]]')

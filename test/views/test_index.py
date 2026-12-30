@@ -1,10 +1,15 @@
 from bs4 import BeautifulSoup
 from pypuppetdb.QueryBuilder import EqualsOperator
+from pypuppetdb.types import Node
 
 from puppetboard import app
 from test import MockDbQuery
 
 COUNT = '["extract", [["function", "count"]]'
+# nodes whose latest report is in production, see nodes_in_report_env()
+IN_PRODUCTION = ('["and", ["in", "certname", ["extract", ["certname"], '
+                 '["select_reports", ["and", ["=", "environment", "production"], '
+                 '["=", "latest_report?", true]]]]]]')
 
 
 def count_queries(query_mock):
@@ -30,7 +35,7 @@ def test_get_index(client, mocker,
     assert rv.status_code == 200
 
     assert count_queries(query_mock) == {
-        'nodes': COUNT + ', ["and", ["=", "catalog_environment", "production"]]]',
+        'nodes': COUNT + ', ' + IN_PRODUCTION + ']',
         'resources': COUNT + ', ["=", "environment", "production"]]',
     }
 
@@ -145,3 +150,23 @@ def test_index_all_environment_column(client, mocker,
     assert table['data-order'] == '[[ 3, "desc" ]]'
     cells = table.tbody.find('tr').find_all('td')
     assert cells[2].text == 'production'
+
+
+def test_index_all_environment_column_uses_report_environment(
+        client, mocker, mock_puppetdb_environments):
+    node = Node('_', 'node-changed',
+                report_timestamp='2013-08-01T09:57:00.000Z',
+                latest_report_hash='1234567',
+                status_report='changed',
+                catalog_environment='production',
+                report_environment='staging')
+    mocker.patch.object(app.puppetdb, 'nodes',
+                        side_effect=lambda *a, **kw: iter([node]))
+    mocker.patch.object(app.puppetdb, '_query', return_value=[{'count': 10}])
+
+    rv = client.get('/%2A/')
+    assert rv.status_code == 200
+    soup = BeautifulSoup(rv.data, 'html.parser')
+    table = soup.find(id='main-table')
+    cells = table.tbody.find('tr').find_all('td')
+    assert cells[2].text == 'staging'
