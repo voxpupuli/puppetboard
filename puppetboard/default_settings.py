@@ -45,7 +45,7 @@ GRAPH_FACTS = ['architecture',
                'processorcount']
 INVENTORY_FACTS = [('Hostname', 'trusted'),
                    ('IP Address', 'networking.ip'),
-                   ('OS', 'os.name'),
+                   ('OS', 'os'),
                    ('Architecture', 'os.architecture'),
                    ('Kernel Version', 'kernelrelease'),
                    ('Puppet Version', 'puppetversion'), ]
